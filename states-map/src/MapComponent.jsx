@@ -1,16 +1,27 @@
 import { MapContainer, TileLayer, GeoJSON } from 'react-leaflet';
 import "leaflet/dist/leaflet.css"
-import geoData from '/Users/londonwalker/Documents/states-map/ranking.json'; 
+// import geoData from '/Users/londonwalker/Documents/states-map/public/ranking.json'; 
 import { useRef, useState, useContext, useEffect } from 'react'
 import 'leaflet/dist/leaflet.css';
 
 export default function MapComponent() {
   // setting up states and ref
+  const [geoData, setGeoData] = useState(null);
   const [popup, setPoup] = useState('no item selected');
   const [selected, setSelected] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false); 
   const sidebarRef = useRef(null);
   const geoJsonRef = useRef();
+
+  useEffect(() => {
+    fetch('/ranking.json')
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+        return res.json();
+      })
+      .then((data) => setGeoData(data))
+      .catch((err) => console.error('Failed to load ranking data:', err));
+  }, []);
 
   // default positioning
   const position = [37.8283, -98.5795];
@@ -82,7 +93,7 @@ const onEachClick = (feature, layer) => {
         <MapContainer 
           center={position} zoom={4} className='map' scrollWheelZoom={true}>
           <TileLayer attribution='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-          <GeoJSON data={geoData.features} style={stateStyle} onEachFeature={onEachClick} ref={geoJsonRef} />
+          {geoData && (<GeoJSON data={geoData.features || geoData} style={stateStyle} onEachFeature={onEachClick} ref={geoJsonRef} />)}
         </MapContainer>
       </div>
     </div>
